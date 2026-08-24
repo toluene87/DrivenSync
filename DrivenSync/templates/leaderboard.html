@@ -9,6 +9,88 @@
   }
 
   /* ========================================== */
+  /* 📅 SLEEK MONTH DROPDOWN SELECTOR BAR */
+  /* ========================================== */
+  .month-selector-container {
+    background: #111420;
+    border: 1px solid #1f2638;
+    border-radius: 20px;
+    padding: 1rem 1.75rem;
+    max-width: 920px;
+    margin: 0 auto 2.25rem auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+  }
+
+  .month-selector-label-group {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .month-selector-title {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.01em;
+  }
+
+  .month-selector-subtitle {
+    font-size: 0.78rem;
+    color: #94a3b8;
+  }
+
+  .dropdown-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .select-month-dropdown {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background: #181326;
+    border: 1.5px solid #7c3aed;
+    color: #f1f5f9;
+    font-size: 0.88rem;
+    font-weight: 700;
+    padding: 0.65rem 2.75rem 0.65rem 1.15rem;
+    border-radius: 14px;
+    cursor: pointer;
+    outline: none;
+    box-shadow: 0 4px 15px rgba(124, 58, 237, 0.25);
+    transition: all 0.2s ease;
+    min-width: 220px;
+  }
+
+  .select-month-dropdown:hover,
+  .select-month-dropdown:focus {
+    border-color: #a855f7;
+    background: #201736;
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+  }
+
+  .select-month-dropdown option {
+    background-color: #111420;
+    color: #ffffff;
+    font-weight: 600;
+    padding: 10px;
+  }
+
+  .dropdown-chevron {
+    position: absolute;
+    right: 1.1rem;
+    pointer-events: none;
+    color: #c084fc;
+    font-size: 0.8rem;
+  }
+
+  /* ========================================== */
   /* PODIUM STYLES */
   /* ========================================== */
   .podium-container {
@@ -116,7 +198,7 @@
   }
 
   .subtext-active {
-    color: #10b981;
+    color: #a855f7;
     font-weight: 600;
   }
 
@@ -151,10 +233,21 @@
     gap: 0.75rem;
   }
 
+  .standings-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    background: rgba(124, 58, 237, 0.18);
+    color: #c084fc;
+    border: 1px solid rgba(168, 85, 247, 0.35);
+  }
+
+  /* Purple Export Button */
   .btn-export {
-    background: #182033;
-    border: 1px solid #2a3652;
-    color: #38bdf8;
+    background: #201736;
+    border: 1px solid #4c1d95;
+    color: #c084fc;
     font-weight: 600;
     font-size: 0.85rem;
     padding: 0.55rem 1.15rem;
@@ -167,14 +260,15 @@
   }
 
   .btn-export:hover {
-    background: #232d47;
-    color: #7dd3fc;
-    border-color: #38bdf8;
+    background: #2e1f4f;
+    color: #e9d5ff;
+    border-color: #a855f7;
+    box-shadow: 0 4px 15px rgba(124, 58, 237, 0.25);
     text-decoration: none;
     transform: translateY(-1px);
   }
 
-  /* Strict Grid Table Structure (Guarantees Pixel-Perfect Alignment) */
+  /* Strict Grid Table Structure */
   .standings-table-container {
     background: #0c0f18;
     border: 1px solid #1c2235;
@@ -226,7 +320,7 @@
     border-bottom: none;
   }
 
-  /* Rank Number Rounded Badges */
+  /* Rank Number Badges */
   .rank-pill-container {
     display: flex;
     justify-content: center;
@@ -312,6 +406,37 @@
 <div class="container py-4">
 
   <!-- ========================================== -->
+  <!-- 📅 MONTH SELECTOR DROPDOWN (PURPLE THEME) -->
+  <!-- ========================================== -->
+  <div class="month-selector-container">
+    <div class="month-selector-label-group">
+      <span style="font-size: 1.4rem;">📅</span>
+      <div>
+        <div class="month-selector-title">Select Leaderboard Period</div>
+        <div class="month-selector-subtitle">Filter rankings by specific month or view all-time standings</div>
+      </div>
+    </div>
+
+    <!-- Dropdown Control with Instant Auto-Submit -->
+    <div class="dropdown-wrapper">
+      <select class="select-month-dropdown" onchange="location.href='/leaderboard?month=' + this.value;">
+        <!-- Option 1: All Time -->
+        <option value="all" {% if selected_month == 'all' %}selected{% endif %}>
+          ⭐ Overall Standings (All-Time)
+        </option>
+        
+        <!-- Dynamic Months with activities -->
+        {% for m in available_months %}
+        <option value="{{ m.value }}" {% if selected_month == m.value %}selected{% endif %}>
+          🗓️ {{ m.label }}
+        </option>
+        {% endfor %}
+      </select>
+      <span class="dropdown-chevron">▼</span>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
   <!-- 🥇 🥈 🥉 TOP 3 PODIUM CARDS -->
   <!-- ========================================== -->
   {% if leaderboard|length > 0 %}
@@ -327,7 +452,7 @@
       <div class="podium-name">{{ leaderboard[1].FullName }}</div>
       <div class="podium-email">{{ leaderboard[1].Email if leaderboard[1].Email else leaderboard[1].PhoneNumber }}</div>
       <div class="podium-score score-silver">{{ leaderboard[1].TotalScore }} <span style="font-size: 1.1rem; font-weight: 600;">pts</span></div>
-      <div class="podium-subtext">{{ leaderboard[1].ActivitiesCount }} sessions</div>
+      <div class="podium-subtext">{{ leaderboard[1].ActivitiesCount }} activities</div>
     </div>
     {% endif %}
 
@@ -340,7 +465,7 @@
       <div class="podium-name" style="font-size: 1.5rem;">{{ leaderboard[0].FullName }}</div>
       <div class="podium-email">{{ leaderboard[0].Email if leaderboard[0].Email else leaderboard[0].PhoneNumber }}</div>
       <div class="podium-score score-champion">{{ leaderboard[0].TotalScore }} <span style="font-size: 1.25rem; font-weight: 700;">pts</span></div>
-      <div class="podium-subtext subtext-active">Leader ({{ leaderboard[0].ActivitiesCount }} sessions)</div>
+      <div class="podium-subtext subtext-active">Leader ({{ leaderboard[0].ActivitiesCount }} activities)</div>
     </div>
 
     <!-- 3RD PLACE (BRONZE - RIGHT) -->
@@ -353,7 +478,7 @@
       <div class="podium-name">{{ leaderboard[2].FullName }}</div>
       <div class="podium-email">{{ leaderboard[2].Email if leaderboard[2].Email else leaderboard[2].PhoneNumber }}</div>
       <div class="podium-score score-bronze">{{ leaderboard[2].TotalScore }} <span style="font-size: 1.1rem; font-weight: 600;">pts</span></div>
-      <div class="podium-subtext">{{ leaderboard[2].ActivitiesCount }} sessions</div>
+      <div class="podium-subtext">{{ leaderboard[2].ActivitiesCount }} activities</div>
     </div>
     {% endif %}
 
@@ -361,17 +486,19 @@
   {% endif %}
 
   <!-- ========================================== -->
-  <!-- OVERALL COMMUNITY STANDINGS (ALIGNED GRID + EXPORT) -->
+  <!-- COMMUNITY STANDINGS (ALIGNED GRID + PURPLE EXPORT) -->
   <!-- ========================================== -->
   <div class="standings-card">
     <div class="standings-header-bar">
       <div class="standings-header-title">
         <span style="font-size: 1.3rem;">📈</span>
-        <span>Overall Community Standings</span>
+        <span>Community Standings</span>
+        <span class="standings-badge">{{ month_label }}</span>
       </div>
 
-      <a href="/export-leaderboard" class="btn-export">
-        <span>📥</span> Export Standings (.xlsx)
+      <!-- Purple Export Button -->
+      <a href="{{ url_for('export_leaderboard', month=selected_month) }}" class="btn-export">
+        <span>📥</span> Export {{ month_label }} (.xlsx)
       </a>
     </div>
 
@@ -415,7 +542,7 @@
       </div>
       {% else %}
       <div class="p-5 text-center" style="color: #64748b;">
-        No member scores recorded yet. Add members and scores in Activities to see rankings!
+        No scores recorded for {{ month_label }}. Add activities and log scores to view rankings!
       </div>
       {% endfor %}
     </div>
