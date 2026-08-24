@@ -6,7 +6,7 @@ from difflib import SequenceMatcher
 from contextlib import contextmanager
 
 # =========================================================================
-# 1. PASTE YOUR EXACT WORKING SUPABASE POOLER URI HERE
+# 1. SUPABASE POOLER URI
 # =========================================================================
 DATABASE_URL = "postgresql://postgres.llevckozktkmlclysosi:ToluwanimiAwofisayo1504@aws-1-eu-west-1.pooler.supabase.com:5432/postgres"
 
@@ -35,7 +35,7 @@ def get_db():
 
 
 # ==========================================
-# SUPER-FAST DASHBOARD STATS (1 SINGLE QUERY)
+# DASHBOARD STATS
 # ==========================================
 def get_dashboard_stats():
     """Fetches all 3 counts in one single database roundtrip."""
@@ -177,23 +177,71 @@ def save_attendance(activity_id, member_id):
         score_val = act["MaxScore"] if act and act.get("MaxScore") else 10
         save_score(member_id, activity_id, score_val)
 
-def get_leaderboard():
+
+# ==========================================
+# LEADERBOARD (OVERALL & PER MONTH)
+# ==========================================
+def get_available_months():
+    """
+    Returns a distinct list of YYYY-MM months that have activities.
+    Example: [{'value': '2026-08', 'label': 'August 2026'}]
+    """
     with get_db() as (cur, _):
-        query = """
-            SELECT 
-                m."MemberID", 
-                m."FullName", 
-                COALESCE(m."PhoneNumber", '') as "PhoneNumber",
-                COALESCE(m."Email", '') as "Email",
-                m."Gender",
-                COALESCE(SUM(s."Score"), 0)::integer as "TotalScore",
-                COUNT(s."ScoreID")::integer as "ActivitiesCount"
-            FROM members m
-            LEFT JOIN scores s ON m."MemberID" = s."MemberID"
-            GROUP BY m."MemberID", m."FullName", m."PhoneNumber", m."Email", m."Gender"
-            ORDER BY "TotalScore" DESC, m."FullName" ASC;
-        """
-        cur.execute(query)
+        cur.execute("""
+            SELECT DISTINCT 
+                TO_CHAR("ActivityDate"::date, 'YYYY-MM') AS month_val,
+                TO_CHAR("ActivityDate"::date, 'FMMonth YYYY') AS month_label
+            FROM activities
+            WHERE "ActivityDate" IS NOT NULL AND "ActivityDate"::text != ''
+            ORDER BY month_val DESC;
+        """)
+        rows = cur.fetchall()
+        return [{"value": r["month_val"], "label": r["month_label"]} for r in rows if r["month_val"]]
+
+
+def get_leaderboard(month=None):
+    """
+    If month is provided (e.g. '2026-08'), calculates standings only for activities in that month.
+    If month is None or 'all', calculates all-time total score.
+    """
+    with get_db() as (cur, _):
+        if month and month != "all":
+            query = """
+                SELECT 
+                    m."MemberID", 
+                    m."FullName", 
+                    COALESCE(m."PhoneNumber", '') as "PhoneNumber",
+                    COALESCE(m."Email", '') as "Email",
+                    m."Gender",
+                    COALESCE(SUM(s."Score"), 0)::integer as "TotalScore",
+                    COUNT(s."ScoreID")::integer as "ActivitiesCount"
+                FROM members m
+                LEFT JOIN (
+                    SELECT s_inner."MemberID", s_inner."Score", s_inner."ScoreID"
+                    FROM scores s_inner
+                    JOIN activities a ON s_inner."ActivityID" = a."ActivityID"
+                    WHERE TO_CHAR(a."ActivityDate"::date, 'YYYY-MM') = %s
+                ) s ON m."MemberID" = s."MemberID"
+                GROUP BY m."MemberID", m."FullName", m."PhoneNumber", m."Email", m."Gender"
+                ORDER BY "TotalScore" DESC, m."FullName" ASC;
+            """
+            cur.execute(query, (month,))
+        else:
+            query = """
+                SELECT 
+                    m."MemberID", 
+                    m."FullName", 
+                    COALESCE(m."PhoneNumber", '') as "PhoneNumber",
+                    COALESCE(m."Email", '') as "Email",
+                    m."Gender",
+                    COALESCE(SUM(s."Score"), 0)::integer as "TotalScore",
+                    COUNT(s."ScoreID")::integer as "ActivitiesCount"
+                FROM members m
+                LEFT JOIN scores s ON m."MemberID" = s."MemberID"
+                GROUP BY m."MemberID", m."FullName", m."PhoneNumber", m."Email", m."Gender"
+                ORDER BY "TotalScore" DESC, m."FullName" ASC;
+            """
+            cur.execute(query)
         rows = cur.fetchall()
 
     leaderboard_data = []
@@ -209,6 +257,7 @@ def get_leaderboard():
             "ActivitiesCount": int(r["ActivitiesCount"])
         })
     return leaderboard_data
+
 
 def find_best_match(ocr_name):
     members = get_members()

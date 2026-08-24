@@ -15,6 +15,7 @@ from database import (
     get_activity_members,
     save_score,
     get_leaderboard,
+    get_available_months,
     find_best_match,
     save_attendance,
     validate_member,
@@ -24,6 +25,7 @@ from database import (
 import pandas as pd
 import os
 import tempfile
+from datetime import datetime
 
 app = Flask(__name__)
 app.secret_key = "drivensync-key-12345"
@@ -424,26 +426,51 @@ def save_ocr_attendance():
 
 
 # ==========================================
-# LEADERBOARD & EXPORT
+# LEADERBOARD & EXPORT (OVERALL & MONTHLY)
 # ==========================================
 
 @app.route("/leaderboard")
 def leaderboard():
+    selected_month = request.args.get("month", "all")
+    available_months = get_available_months()
+    leaderboard_data = get_leaderboard(selected_month)
+
+    if selected_month == "all":
+        month_label = "Overall (All-Time)"
+    else:
+        try:
+            month_label = datetime.strptime(selected_month, "%Y-%m").strftime("%B %Y")
+        except Exception:
+            month_label = selected_month
+
     return render_template(
         "leaderboard.html",
-        leaderboard=get_leaderboard()
+        leaderboard=leaderboard_data,
+        available_months=available_months,
+        selected_month=selected_month,
+        month_label=month_label
     )
 
 
 @app.route("/export-leaderboard")
 def export_leaderboard():
-    leaderboard_data = get_leaderboard()
+    selected_month = request.args.get("month", "all")
+    leaderboard_data = get_leaderboard(selected_month)
     
+    if selected_month == "all":
+        file_suffix = "Overall_Standings"
+    else:
+        try:
+            file_suffix = datetime.strptime(selected_month, "%Y-%m").strftime("%B_%Y")
+        except Exception:
+            file_suffix = selected_month
+
     rows = []
     for item in leaderboard_data:
         rows.append({
             "Rank": item.get("Rank", ""),
             "Full Name": item.get("FullName", ""),
+            "Gender": item.get("Gender", ""),
             "Phone Number": item.get("PhoneNumber", ""),
             "Email": item.get("Email", ""),
             "Total Score (Pts)": item.get("TotalScore", 0),
@@ -457,7 +484,7 @@ def export_leaderboard():
     return send_file(
         temp.name,
         as_attachment=True,
-        download_name="DrivenSync_Leaderboard.xlsx"
+        download_name=f"DrivenSync_Leaderboard_{file_suffix}.xlsx"
     )
 
 
