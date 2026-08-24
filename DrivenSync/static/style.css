@@ -1,0 +1,826 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+
+    font-family:'Inter',sans-serif;
+
+    background:#0F0F13;
+
+    color:#F5F5F7;
+
+    display:flex;
+
+}
+
+/* ===========================
+SIDEBAR
+=========================== */
+
+.sidebar{
+
+    width:260px;
+
+    min-height:100vh;
+
+    background:#15151C;
+
+    border-right:1px solid #2A2A36;
+
+    position:fixed;
+
+    left:0;
+
+    top:0;
+
+    padding:30px;
+
+}
+
+.logo{
+
+    margin-bottom:40px;
+
+}
+
+.logo h2{
+
+    font-size:24px;
+
+    font-weight:700;
+
+}
+
+.logo span{
+
+    color:#A1A1AA;
+
+    font-size:13px;
+
+}
+
+.sidebar nav{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:8px;
+
+}
+
+.sidebar nav a{
+
+    text-decoration:none;
+
+    color:#A1A1AA;
+
+    padding:14px 16px;
+
+    border-radius:10px;
+
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+
+    transition:.2s;
+
+}
+
+.sidebar nav a:hover{
+
+    background:#232332;
+
+    color:#A855F7;
+
+}
+
+.sidebar nav a i{
+
+    font-size:18px;
+
+}
+
+/* ===========================
+CONTENT
+=========================== */
+
+.main-content{
+
+    margin-left:260px;
+
+    width:100%;
+
+    padding:40px;
+
+}
+
+/* ===========================
+CARDS
+=========================== */
+
+.card{
+
+    background:#1C1C24;
+
+    border:1px solid #2A2A36;
+
+    border-radius:14px;
+
+    padding:28px;
+
+    margin-bottom:24px;
+
+    box-shadow:0 1px 3px rgba(0,0,0,.05);
+
+}
+
+.card h1{
+
+    font-size:28px;
+
+    margin-bottom:12px;
+
+}
+
+.card h2{
+
+    margin-bottom:20px;
+
+}
+
+/* ===========================
+FORMS
+=========================== */
+
+input,
+select,
+textarea{
+
+    width:100%;
+
+    padding:12px;
+
+    margin-top:8px;
+
+    margin-bottom:18px;
+
+    background:#14141B;
+
+    color:#F5F5F7;
+
+    border:1px solid #2A2A36;
+
+    border-radius:8px;
+
+    font-size:15px;
+
+    font-family:inherit;
+
+}
+
+textarea{
+
+    resize:vertical;
+
+    min-height:120px;
+
+}
+
+/* ===========================
+BUTTONS
+=========================== */
+
+button{
+
+    background:#7C3AED;
+
+    color:white;
+
+    border:none;
+
+    padding:12px 22px;
+
+    border-radius:8px;
+
+    cursor:pointer;
+
+    font-size:15px;
+
+    font-weight:600;
+
+    transition:.2s;
+
+}
+
+button:hover{
+
+    background:#8B5CF6;
+
+}
+
+/* ===========================
+TABLES
+=========================== */
+
+table{
+
+    width:100%;
+
+    border-collapse:collapse;
+
+}
+
+th{
+
+    background:#181820;
+
+    text-align:left;
+
+    padding:14px;
+
+    border-bottom:1px solid #E5E7EB;
+
+}
+
+td{
+
+    padding:14px;
+
+    border-bottom:1px solid #2A2A36;
+
+}
+
+tr:hover{
+
+    background:#232332;
+
+}
+
+/* ===========================
+LINKS
+=========================== */
+
+a{
+
+    color:#2563EB;
+
+    text-decoration:none;
+
+}
+
+a:hover{
+
+    text-decoration:underline;
+
+}
+
+/* ===========================
+DELETE BUTTON
+=========================== */
+
+.btn-delete{
+
+    color:#DC2626;
+
+    font-weight:600;
+
+}
+
+/* ===========================
+RESPONSIVE
+=========================== */
+
+@media(max-width:900px){
+
+.sidebar{
+
+    width:100%;
+
+    min-height:auto;
+
+    position:relative;
+
+}
+
+.main-content{
+
+    margin-left:0;
+
+    padding:20px;
+
+}
+
+}
+
+/* ===========================
+DASHBOARD STATS
+=========================== */
+
+.stats-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+
+    gap:24px;
+
+    margin-bottom:30px;
+
+}
+
+.stat-card{
+
+    background:#1C1C24;
+
+    border:1px solid #2A2A36;
+
+    border-radius:14px;
+
+    padding:24px;
+
+    display:flex;
+
+    align-items:center;
+
+    gap:20px;
+
+    box-shadow:0 1px 3px rgba(0,0,0,.05);
+
+    transition:.2s;
+
+}
+
+.stat-card:hover{
+
+    transform:translateY(-3px);
+
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+
+}
+
+.stat-icon{
+
+    width:58px;
+
+    height:58px;
+
+    border-radius:12px;
+
+    background:#2D1B4E;
+
+    color:#C084FC;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    font-size:26px;
+
+}
+
+.stat-card h2{
+
+    font-size:32px;
+
+    margin-bottom:4px;
+
+}
+
+.stat-card p{
+
+    color:#6B7280;
+
+    font-size:15px;
+
+}
+
+/* ===========================
+ACTIVE SIDEBAR LINK
+=========================== */
+
+.sidebar nav a.active{
+
+    background:#7C3AED;
+
+    color:#FFFFFF;
+
+    font-weight:600;
+
+    border-left:4px solid #C084FC;
+
+}
+
+.sidebar nav a.active i{
+
+    color:#FFFFFF;
+
+}
+
+.sidebar nav a:hover{
+
+    background:#2D1B4E;
+
+    color:#C084FC;
+
+}
+
+/* ===========================
+PAGE HEADER
+=========================== */
+
+.page-header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:35px;
+
+}
+
+.page-header h1{
+
+    font-size:34px;
+
+    margin-bottom:8px;
+
+}
+
+.page-header p{
+
+    color:#A1A1AA;
+
+}
+
+/* ===========================
+DASHBOARD GRID
+=========================== */
+
+.dashboard-grid{
+
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+    gap:25px;
+
+}
+
+/* ===========================
+QUICK ACTION BUTTONS
+=========================== */
+
+.dashboard-btn{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:14px;
+
+    background:#232332;
+
+    color:#F5F5F7;
+
+    padding:16px;
+
+    border-radius:12px;
+
+    margin-bottom:14px;
+
+    transition:.25s;
+
+    text-decoration:none;
+
+}
+
+.dashboard-btn:hover{
+
+    background:#7C3AED;
+
+    color:white;
+
+    transform:translateX(6px);
+
+}
+
+/* ===========================
+STATUS BADGE
+=========================== */
+
+.status-badge{
+
+    background:#14532D;
+
+    color:#4ADE80;
+
+    padding:6px 14px;
+
+    border-radius:999px;
+
+    font-size:13px;
+
+    font-weight:600;
+
+}
+
+.logo{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:14px;
+
+    margin-bottom:40px;
+
+}
+
+.logo-image{
+
+    width:48px;
+
+    height:48px;
+
+    object-fit:contain;
+
+}
+
+.logo-text h2{
+
+    margin:0;
+
+    font-size:24px;
+
+    font-weight:700;
+
+}
+
+.logo-text span{
+
+    color:#A1A1AA;
+
+    font-size:12px;
+
+    display:block;
+
+    margin-top:3px;
+
+}
+
+/* ===========================
+IMPORT WIZARD
+=========================== */
+
+.wizard-top{
+
+    display:flex;
+
+    justify-content:flex-end;
+
+    margin-bottom:25px;
+
+}
+
+.download-btn{
+
+    background:#232332;
+
+    color:white;
+
+    padding:12px 18px;
+
+    border-radius:10px;
+
+    text-decoration:none;
+
+    transition:.25s;
+
+}
+
+.download-btn:hover{
+
+    background:#7C3AED;
+
+}
+
+.upload-box{
+
+    border:2px dashed #4C1D95;
+
+    border-radius:16px;
+
+    padding:60px;
+
+    text-align:center;
+
+    transition:.25s;
+
+    background:#14141B;
+
+}
+
+.upload-box:hover{
+
+    border-color:#A855F7;
+
+    background:#191923;
+
+}
+
+.upload-icon{
+
+    font-size:60px;
+
+    color:#A855F7;
+
+    margin-bottom:20px;
+
+}
+
+.upload-box h2{
+
+    margin-bottom:10px;
+
+}
+
+.upload-box p{
+
+    color:#A1A1AA;
+
+    margin-bottom:20px;
+
+}
+
+.browse-btn{
+
+    display:inline-block;
+
+    background:#7C3AED;
+
+    color:white;
+
+    padding:12px 24px;
+
+    border-radius:10px;
+
+    cursor:pointer;
+
+    font-weight:600;
+
+}
+
+.browse-btn input{
+
+    display:none;
+
+}
+
+.upload-box small{
+
+    display:block;
+
+    margin-top:20px;
+
+    color:#6B7280;
+
+}
+
+.import-btn{
+
+    width:100%;
+
+    padding:16px;
+
+    font-size:16px;
+
+}
+
+/* ==========================================
+   IMPORT WIZARD
+========================================== */
+
+.upload-box {
+
+    border: 2px dashed #3B3B4A;
+
+    border-radius: 14px;
+
+    padding: 50px 30px;
+
+    text-align: center;
+
+    transition: .2s;
+
+}
+
+.upload-box:hover,
+.upload-box.drag-over {
+
+    border-color: #A855F7;
+
+    background: #1D1728;
+
+}
+
+.upload-icon {
+
+    font-size: 48px;
+
+    color: #A855F7;
+
+    margin-bottom: 15px;
+
+}
+
+.upload-box h2 {
+
+    margin-bottom: 8px;
+
+}
+
+.upload-box p {
+
+    color: #A1A1AA;
+
+    margin-bottom: 15px;
+
+}
+
+.browse-btn {
+
+    display: inline-block;
+
+    background: #7C3AED;
+
+    color: white;
+
+    padding: 11px 20px;
+
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    font-weight: 600;
+
+}
+
+.browse-btn:hover {
+
+    background: #8B5CF6;
+
+}
+
+.browse-btn input {
+
+    display: none;
+
+}
+
+.selected-file {
+
+    margin-top: 18px;
+
+    color: #C084FC;
+
+    font-weight: 600;
+
+}
+
+.upload-box small {
+
+    display: block;
+
+    margin-top: 15px;
+
+    color: #71717A;
+
+}
+
+.import-btn:disabled {
+
+    opacity: .5;
+
+    cursor: not-allowed;
+
+}
+
+.import-btn {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+}

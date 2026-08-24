@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Import Summary — DrivenSync{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto bg-[#1C1C24] border border-[#2B2B3B] rounded-2xl p-8 text-center space-y-6">
+  <div class="w-16 h-16 mx-auto rounded-full bg-emerald-950/80 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+    <i data-lucide="check-circle" class="w-8 h-8"></i>
+  </div>
+
+  <div class="space-y-1">
+    <h1 class="text-2xl font-bold text-white">Import Successful!</h1>
+    <p class="text-xs text-zinc-400">Your member records have been committed to the SQL Server database.</p>
+  </div>
+
+  <div class="grid grid-cols-2 gap-4">
+    <div class="bg-[#14141A] border border-emerald-500/40 p-4 rounded-xl">
+      <div class="text-xs text-emerald-400 font-semibold mb-1">Imported</div>
+      <div class="text-3xl font-extrabold text-emerald-400">{{ imported_count }}</div>
+    </div>
+    <div class="bg-[#14141A] border border-amber-500/40 p-4 rounded-xl">
+      <div class="text-xs text-amber-400 font-semibold mb-1">Skipped / Duplicates</div>
+      <div class="text-3xl font-extrabold text-amber-400">{{ skipped_count }}</div>
+    </div>
+  </div>
+
+  <div class="flex items-center justify-center gap-3 pt-2">
+    <a href="{{ url_for('members') }}" class="px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-bold transition-all shadow-lg shadow-purple-600/30">
+      View Members Directory &rarr;
+    </a>
+    <a href="{{ url_for('import_members') }}" class="px-4 py-2.5 bg-[#262633] text-zinc-300 rounded-xl text-xs font-semibold">
+      Import Another File
+    </a>
+  </div>
+</div>
+{% endblock %}

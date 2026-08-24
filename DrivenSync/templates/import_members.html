@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Import Members — DrivenSync{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <!-- Error Alert (if any) -->
+  {% if error %}
+  <div class="bg-red-950/70 border border-red-500/50 text-red-200 p-4 rounded-xl text-xs font-semibold flex items-center gap-3">
+    <i data-lucide="alert-circle" class="w-5 h-5 text-red-400 shrink-0"></i>
+    <span>{{ error }}</span>
+  </div>
+  {% endif %}
+
+  <!-- Header -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#1C1C24] border border-[#2B2B3D] p-6 rounded-2xl">
+    <div class="space-y-1">
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl font-bold text-white tracking-tight">Bulk Member Import</h1>
+        <span class="px-2.5 py-0.5 text-xs font-semibold bg-purple-600/20 text-purple-300 border border-purple-500/30 rounded-full">
+          Excel &amp; CSV Parser
+        </span>
+      </div>
+      <p class="text-zinc-400 text-sm">
+        Upload an Excel (.xlsx) or CSV (.csv) roster with auto phone normalization and date fixing.
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      <a href="{{ url_for('download_template') }}" class="flex items-center gap-2 px-3.5 py-2.5 bg-[#262633] hover:bg-[#2F2F40] text-zinc-200 border border-[#3A3A4E] rounded-xl text-xs font-semibold transition-all">
+        <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
+        <span>Download Excel Template</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- File Dropzone -->
+    <div class="lg:col-span-7 bg-[#1C1C24] border border-[#2B2B3B] rounded-2xl p-6 space-y-4">
+      <h2 class="text-base font-bold text-white flex items-center gap-2">
+        <i data-lucide="upload-cloud" class="w-4 h-4 text-purple-400"></i>
+        Select File to Upload
+      </h2>
+
+      <form action="{{ url_for('import_members') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+        <div id="dropZone" class="border-2 border-dashed border-[#3A3A4E] hover:border-purple-500/70 bg-[#14141A] rounded-2xl p-8 text-center cursor-pointer transition-all space-y-3">
+          <div class="w-12 h-12 mx-auto rounded-full bg-purple-950/60 border border-purple-500/30 flex items-center justify-center text-purple-400">
+            <i data-lucide="file-up" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-white">Click to upload or drag &amp; drop</p>
+            <p class="text-xs text-zinc-400 mt-0.5">Supports .xlsx, .xls, and .csv files</p>
+          </div>
+          <input type="file" name="file" id="fileInput" class="hidden" accept=".xlsx, .xls, .csv" required>
+          <div id="fileInfo" class="hidden text-xs font-mono text-purple-300 font-bold bg-purple-950/50 py-1 px-3 rounded-lg border border-purple-500/30 inline-block"></div>
+        </div>
+
+        <button type="submit" class="mt-4 w-full flex items-center justify-center gap-2 py-3 px-4 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-sm font-bold shadow-lg shadow-purple-600/30 transition-all cursor-pointer">
+          <i data-lucide="check-circle" class="w-4 h-4"></i>
+          <span>Upload &amp; Validate Data</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Required Columns Specification -->
+    <div class="lg:col-span-5 bg-[#1C1C24] border border-[#2B2B3B] rounded-2xl p-6 space-y-4">
+      <h2 class="text-base font-bold text-white flex items-center gap-2">
+        <i data-lucide="info" class="w-4 h-4 text-purple-400"></i>
+        Required Columns (All 6 Required)
+      </h2>
+
+      <div class="border border-[#2B2B3B] rounded-xl overflow-hidden">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="bg-[#15151C] text-zinc-400 border-b border-[#2B2B3B]">
+              <th class="py-2.5 px-3 font-semibold">Column</th>
+              <th class="py-2.5 px-3 font-semibold">Rule / Format</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#262633] text-zinc-300">
+            <tr><td class="py-2 px-3 font-bold text-purple-400 font-mono">FullName</td><td class="py-2 px-3">Member Full Name</td></tr>
+            <tr><td class="py-2 px-3 font-bold text-purple-400 font-mono">Gender</td><td class="py-2 px-3">Male / Female</td></tr>
+            <tr><td class="py-2 px-3 font-bold text-purple-400 font-mono">DateOfBirth</td><td class="py-2 px-3">DD/MM/YYYY (e.g. 15/04/2003)</td></tr>
+            <tr><td class="py-2 px-3 font-bold text-purple-400 font-mono">Email</td><td class="py-2 px-3">Unique Email address</td></tr>
+            <tr><td class="py-2 px-3 font-bold text-purple-400 font-mono">PhoneNumber</td><td class="py-2 px-3">11-digit Phone (08109876543)</td></tr>
+            <tr><td class="py-2 px-3 font-bold text-purple-400 font-mono">HouseAddress</td><td class="py-2 px-3">Residential Address</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="bg-purple-950/30 border border-purple-500/30 p-3.5 rounded-xl text-xs text-purple-200 flex items-start gap-2.5">
+        <i data-lucide="sparkles" class="w-4 h-4 text-purple-400 flex-shrink-0 mt-0.5"></i>
+        <span><strong>Smart Phone &amp; Date Fixer:</strong> Stripped 0s (e.g. <code>8109876543</code>) are automatically restored to <code>08109876543</code>. Dates like <code>15/04/2003</code> are automatically normalized to <code>2003-04-15</code>.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('fileInput');
+  const fileInfo = document.getElementById('fileInfo');
+
+  dropZone.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) {
+      fileInfo.textContent = 'Selected: ' + e.target.files[0].name;
+      fileInfo.classList.remove('hidden');
+    }
+  });
+
+  // Drag & drop support
+  dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('border-purple-500');
+  });
+  dropZone.addEventListener('dragleave', () => {
+    dropZone.classList.remove('border-purple-500');
+  });
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('border-purple-500');
+    if (e.dataTransfer.files.length > 0) {
+      fileInput.files = e.dataTransfer.files;
+      fileInfo.textContent = 'Selected: ' + e.dataTransfer.files[0].name;
+      fileInfo.classList.remove('hidden');
+    }
+  });
+</script>
+{% endblock %}

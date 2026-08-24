@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+
+    <div>
+
+        <h1>Import Preview</h1>
+
+        <p>
+
+            Review the uploaded data before importing it into DrivenSync.
+
+        </p>
+
+    </div>
+
+</div>
+
+<div class="card">
+
+    <h2>Preview</h2>
+
+    <br>
+
+    <table>
+
+        <tr>
+
+            {% for column in columns %}
+
+            <th>{{ column }}</th>
+
+            {% endfor %}
+
+        </tr>
+
+        {% for row in preview %}
+
+        <tr>
+
+            {% for value in row %}
+
+            <td>{{ value }}</td>
+
+            {% endfor %}
+
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+</div>
+
+<div class="card">
+
+    <form method="POST" action="/confirm-import">
+
+        <button>
+
+            Import Members
+
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

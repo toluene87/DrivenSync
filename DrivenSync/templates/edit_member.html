@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Edit Member — DrivenSync{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+  <!-- Header -->
+  <div class="flex items-center justify-between bg-[#1C1C24] border border-[#2B2B3D] p-6 rounded-2xl">
+    <div class="space-y-1">
+      <h1 class="text-2xl font-bold text-white tracking-tight">Edit Member Profile</h1>
+      <p class="text-zinc-400 text-sm">Update details for <span class="text-purple-300 font-semibold">{{ member.FullName }}</span> (ID #{{ member.MemberID }})</p>
+    </div>
+    <a href="{{ url_for('members') }}" class="px-4 py-2 bg-[#262633] text-zinc-300 hover:text-white rounded-xl text-xs font-semibold transition-all">
+      &larr; Back to Directory
+    </a>
+  </div>
+
+  <!-- Edit Form Card -->
+  <div class="bg-[#1C1C24] border border-[#2B2B3B] rounded-2xl p-6 shadow-xl">
+    <form action="{{ url_for('edit_member', member_id=member.MemberID) }}" method="POST" class="space-y-4 text-xs">
+      <div>
+        <label class="block text-zinc-300 font-semibold mb-1">Full Name <span class="text-purple-400">*</span></label>
+        <input type="text" name="fullname" value="{{ member.FullName }}" required class="w-full bg-[#14141A] border border-[#2F2F40] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-purple-500">
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-zinc-300 font-semibold mb-1">Gender</label>
+          <select name="gender" class="w-full bg-[#14141A] border border-[#2F2F40] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-purple-500">
+            <option value="Male" {% if member.Gender == 'Male' %}selected{% endif %}>Male</option>
+            <option value="Female" {% if member.Gender == 'Female' %}selected{% endif %}>Female</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-zinc-300 font-semibold mb-1">Date of Birth <span class="text-purple-400">*</span></label>
+          <input type="date" name="dob" value="{{ member.DateOfBirth }}" required class="w-full bg-[#14141A] border border-[#2F2F40] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-purple-500">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-zinc-300 font-semibold mb-1">Email Address <span class="text-purple-400">*</span></label>
+          <input type="email" name="email" value="{{ member.Email }}" required class="w-full bg-[#14141A] border border-[#2F2F40] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-purple-500">
+        </div>
+        <div>
+          <label class="block text-zinc-300 font-semibold mb-1">Phone Number <span class="text-purple-400">*</span></label>
+          <input type="text" name="phone" value="{{ member.PhoneNumber }}" required maxlength="11" class="w-full bg-[#14141A] border border-[#2F2F40] rounded-xl px-3.5 py-2.5 text-white font-mono focus:outline-none focus:border-purple-500">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-zinc-300 font-semibold mb-1">House Address <span class="text-purple-400">*</span></label>
+        <textarea name="address" required rows="2" class="w-full bg-[#14141A] border border-[#2F2F40] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-purple-500">{{ member.HouseAddress }}</textarea>
+      </div>
+
+      <div class="flex items-center justify-between pt-4 border-t border-[#2B2B3B]">
+        <a href="{{ url_for('delete', member_id=member.MemberID) }}" onclick="return confirm('Permanently delete {{ member.FullName }}?')" class="text-red-400 hover:text-red-300 font-semibold">
+          Delete Member
+        </a>
+        <div class="flex gap-2">
+          <a href="{{ url_for('members') }}" class="px-4 py-2 bg-[#262633] text-zinc-300 rounded-xl font-semibold">Cancel</a>
+          <button type="submit" class="px-5 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl font-bold shadow-lg shadow-purple-600/30">
+            Save Changes
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

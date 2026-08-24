@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Activity Scores — DrivenSync{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <form action="{{ url_for('activity_scores', activity_id=activity_id) }}" method="POST">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#1C1C24] border border-[#2B2B3D] p-6 rounded-2xl mb-6">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2">
+          <h1 class="text-2xl font-bold text-white tracking-tight">Activity Scores Matrix</h1>
+          <span class="px-2.5 py-0.5 text-xs font-semibold bg-amber-600/20 text-amber-300 border border-amber-500/30 rounded-full">
+            Grading
+          </span>
+        </div>
+        <p class="text-zinc-400 text-sm">
+          Enter score points for participating members in this activity.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="{{ url_for('activities') }}" class="px-4 py-2.5 bg-[#262633] hover:bg-[#2F2F40] text-zinc-200 border border-[#3A3A4E] rounded-xl text-xs font-semibold">
+          &larr; Back to Activities
+        </a>
+        <button type="submit" class="flex items-center gap-2 px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-sm font-bold shadow-lg shadow-purple-600/30 transition-all">
+          <i data-lucide="save" class="w-4 h-4"></i>
+          <span>Save All Scores</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Scores Table -->
+    <div class="bg-[#1C1C24] border border-[#2B2B3B] rounded-2xl p-6 space-y-4">
+      <div class="border border-[#2B2B3B] rounded-xl overflow-hidden">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="bg-[#15151C] text-zinc-400 border-b border-[#2B2B3B]">
+              <th class="py-3 px-4 font-semibold">#</th>
+              <th class="py-3 px-4 font-semibold">Member Name</th>
+              <th class="py-3 px-4 font-semibold">Phone / Contact</th>
+              <th class="py-3 px-4 font-semibold text-center">Score Input</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#262633]">
+            {% for m in members %}
+            <tr class="hover:bg-[#1E1E2A] transition-colors">
+              <td class="py-3 px-4 font-mono text-zinc-500">{{ loop.index }}</td>
+              <td class="py-3 px-4 font-bold text-white text-sm">{{ m.FullName }}</td>
+              <td class="py-3 px-4 font-mono text-zinc-400">{{ m.PhoneNumber }}</td>
+              <td class="py-3 px-4 text-center">
+                <div class="inline-flex items-center gap-2">
+                  <input
+                    type="number"
+                    name="member_{{ m.MemberID }}"
+                    value="{{ m.Score if m.Score is not none else '' }}"
+                    placeholder="0"
+                    min="0"
+                    max="1000"
+                    class="w-24 bg-[#13131A] border border-[#3A3A4E] focus:border-purple-500 rounded-lg px-3 py-1.5 text-center text-sm font-bold text-purple-300 focus:outline-none"
+                  >
+                  <span class="text-zinc-500 font-medium">pts</span>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

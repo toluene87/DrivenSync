@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — DrivenSync{% endblock %}
+
+{% block content %}
+<!-- Top Welcome Banner with Modern Tech Emblem -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-gradient-to-r from-[#181822] via-[#1E1A2E] to-[#181822] border border-[#2B2B3D] p-6 rounded-2xl shadow-xl">
+    <div class="flex items-center gap-5">
+        <!-- Modern Tech Driven Burst Emblem (No Stickman) -->
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-amber-400 p-[2px] shadow-2xl shadow-purple-950/70 shrink-0 flex items-center justify-center">
+            <div class="w-full h-full bg-[#12121A] rounded-[14px] flex items-center justify-center relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-br from-purple-600/30 via-transparent to-amber-500/20"></div>
+                <!-- Modern Geometric Diamond Pulse -->
+                <svg viewBox="0 0 100 100" class="w-10 h-10 relative z-10 filter drop-shadow-[0_2px_10px_rgba(168,85,247,0.8)]" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Outer Hexagon / Shield -->
+                    <polygon points="50,10 88,30 88,70 50,90 12,70 12,30" stroke="url(#dashGrad)" stroke-width="5" fill="none" opacity="0.4"/>
+                    <!-- Inner Rotating Diamond -->
+                    <polygon points="50,22 78,50 50,78 22,50" stroke="url(#dashGrad)" stroke-width="4.5" fill="none"/>
+                    <!-- Central Core Star -->
+                    <polygon points="50,36 54,46 64,50 54,54 50,64 46,54 36,50 46,46" fill="url(#dashGold)"/>
+                    <circle cx="50" cy="50" r="3.5" fill="#FFFFFF"/>
+                    <defs>
+                        <linearGradient id="dashGrad" x1="10" y1="10" x2="90" y2="90" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#E9D5FF"/>
+                            <stop offset="0.5" stop-color="#C084FC"/>
+                            <stop offset="1" stop-color="#818CF8"/>
+                        </linearGradient>
+                        <linearGradient id="dashGold" x1="0" y1="0" x2="1" y2="1">
+                            <stop stop-color="#FDE047"/>
+                            <stop offset="1" stop-color="#EAB308"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+        </div>
+        <div>
+            <div class="flex items-center gap-2">
+                <h1 class="text-2xl md:text-3xl font-extrabold text-white tracking-tight">Driven Community Dashboard</h1>
+                <span class="px-2.5 py-0.5 text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30 rounded-full">
+                    Live Sync
+                </span>
+            </div>
+            <p class="text-zinc-400 text-sm mt-1">
+                Accountability, member scoring, spiritual attendance, and real-time community engagement.
+            </p>
+        </div>
+    </div>
+
+    <!-- Quick Action Buttons -->
+    <div class="flex items-center gap-3">
+        <a href="/members" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold transition-all shadow-lg shadow-purple-900/30 flex items-center gap-2">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Add Member</span>
+        </a>
+        <a href="/download-template" class="px-4 py-2.5 rounded-xl bg-[#262633] hover:bg-[#303040] text-zinc-300 hover:text-white text-sm font-semibold border border-[#3A3A4E] transition-all flex items-center gap-2">
+            <i class="fa-solid fa-download"></i>
+            <span>Excel Template</span>
+        </a>
+    </div>
+</div>
+
+<!-- Key Stat Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-6">
+    <div class="bg-[#1C1C24] border border-[#2B2B3D] p-6 rounded-2xl flex items-center justify-between">
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Total Members</p>
+            <h3 class="text-3xl font-extrabold text-white mt-1">{{ member_count }}</h3>
+            <p class="text-xs text-emerald-400 mt-1 flex items-center gap-1">
+                <i class="fa-solid fa-circle-check text-[10px]"></i> Active in Directory
+            </p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-users"></i>
+        </div>
+    </div>
+
+    <div class="bg-[#1C1C24] border border-[#2B2B3D] p-6 rounded-2xl flex items-center justify-between">
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Active Activities</p>
+            <h3 class="text-3xl font-extrabold text-white mt-1">{{ activity_count }}</h3>
+            <p class="text-xs text-purple-400 mt-1 flex items-center gap-1">
+                <i class="fa-solid fa-bullseye text-[10px]"></i> Spiritual & Fellowship
+            </p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-calendar-check"></i>
+        </div>
+    </div>
+
+    <div class="bg-[#1C1C24] border border-[#2B2B3D] p-6 rounded-2xl flex items-center justify-between">
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Total Scores Logged</p>
+            <h3 class="text-3xl font-extrabold text-white mt-1">{{ score_count }}</h3>
+            <p class="text-xs text-amber-400 mt-1 flex items-center gap-1">
+                <i class="fa-solid fa-trophy text-[10px]"></i> Points Awarded
+            </p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-star"></i>
+        </div>
+    </div>
+</div>
+{% endblock %}

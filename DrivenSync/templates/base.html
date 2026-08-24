@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-[#0F0F13]">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DrivenSync — Community Management & Accountability{% endblock %}</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            500: '#A855F7',
+                            600: '#9333EA',
+                            700: '#7E22CE',
+                        },
+                        dark: {
+                            bg: '#0F0F13',
+                            sidebar: '#14141B',
+                            card: '#1C1C24',
+                            border: '#2B2B3D'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Plus Jakarta Sans Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #14141B;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2B2B3D;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="h-full text-zinc-100 bg-[#0F0F13] flex flex-col md:flex-row antialiased overflow-hidden">
+
+    <!-- ========================================== -->
+    <!-- DESKTOP SIDEBAR -->
+    <!-- ========================================== -->
+    <aside class="hidden md:flex flex-col w-64 bg-[#14141B] border-r border-[#262633] shrink-0 h-full">
+        
+        <!-- Brand Header with Modern Geometric Icon -->
+        <div class="p-5 border-b border-[#262633] flex items-center justify-between">
+            <a href="/" class="flex items-center gap-3 group">
+                
+                <!-- SLEEK MODERN DRIVENSYNC BADGE -->
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-purple-700 via-indigo-600 to-amber-400 p-[2px] shadow-lg shadow-purple-950/70 shrink-0 group-hover:scale-105 transition-transform duration-200">
+                    <div class="w-full h-full bg-[#12121A] rounded-[9px] flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-br from-purple-600/30 via-transparent to-amber-500/20"></div>
+                        
+                        <!-- PURE VECTOR MODERN EMBLEM -->
+                        <svg viewBox="0 0 100 100" class="w-7 h-7 relative z-10 filter drop-shadow-[0_2px_8px_rgba(168,85,247,0.7)]" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <polygon points="50,14 84,32 84,68 50,86 16,68 16,32" stroke="url(#sideGrad)" stroke-width="6" fill="none"/>
+                            <polygon points="50,26 72,50 50,74 28,50" stroke="url(#sideGrad)" stroke-width="5" fill="none"/>
+                            <polygon points="50,38 53,46 62,50 53,54 50,62 47,54 38,50 47,46" fill="#FDE047"/>
+                            <circle cx="50" cy="50" r="3" fill="#FFFFFF"/>
+                            <defs>
+                                <linearGradient id="sideGrad" x1="16" y1="14" x2="84" y2="86" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#E9D5FF"/>
+                                    <stop offset="0.5" stop-color="#C084FC"/>
+                                    <stop offset="1" stop-color="#818CF8"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="font-extrabold text-lg text-white tracking-tight flex items-center gap-1">
+                        Driven<span class="text-purple-400">Sync</span>
+                    </div>
+                    <p class="text-[11px] text-zinc-400 font-medium tracking-wide">Community System</p>
+                </div>
+            </a>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto">
+            <a href="/" 
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors {% if request.path == '/' %}bg-purple-600/20 text-purple-300 border border-purple-500/30{% else %}text-zinc-400 hover:bg-[#1C1C24] hover:text-white{% endif %}">
+                <i class="fa-solid fa-gauge w-5 text-center"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="/members" 
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors {% if request.path == '/members' or '/members/edit' in request.path %}bg-purple-600/20 text-purple-300 border border-purple-500/30{% else %}text-zinc-400 hover:bg-[#1C1C24] hover:text-white{% endif %}">
+                <i class="fa-solid fa-users w-5 text-center"></i>
+                <span>Members Directory</span>
+            </a>
+
+            <a href="/import-members" 
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors {% if request.path == '/import-members' or request.path == '/confirm-import' %}bg-purple-600/20 text-purple-300 border border-purple-500/30{% else %}text-zinc-400 hover:bg-[#1C1C24] hover:text-white{% endif %}">
+                <i class="fa-solid fa-file-import w-5 text-center"></i>
+                <span>Import Excel / CSV</span>
+            </a>
+
+            <a href="/activities" 
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors {% if '/activities' in request.path %}bg-purple-600/20 text-purple-300 border border-purple-500/30{% else %}text-zinc-400 hover:bg-[#1C1C24] hover:text-white{% endif %}">
+                <i class="fa-solid fa-calendar-check w-5 text-center"></i>
+                <span>Activities & Scoring</span>
+            </a>
+
+            <a href="/ocr" 
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors {% if request.path == '/ocr' %}bg-purple-600/20 text-purple-300 border border-purple-500/30{% else %}text-zinc-400 hover:bg-[#1C1C24] hover:text-white{% endif %}">
+                <i class="fa-solid fa-camera w-5 text-center"></i>
+                <span>OCR Attendance</span>
+            </a>
+
+            <a href="/leaderboard" 
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors {% if request.path == '/leaderboard' %}bg-purple-600/20 text-purple-300 border border-purple-500/30{% else %}text-zinc-400 hover:bg-[#1C1C24] hover:text-white{% endif %}">
+                <i class="fa-solid fa-trophy w-5 text-center text-amber-400"></i>
+                <span>Leaderboard</span>
+            </a>
+        </nav>
+
+        <!-- Sidebar Footer Status -->
+        <div class="p-4 border-t border-[#262633] bg-[#101016]">
+            <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-xs text-zinc-400 font-medium">SQL Server Connected</span>
+            </div>
+            <p class="text-[11px] text-zinc-500 mt-1">DESKTOP-DOEG1TK\SQLEXPRESS</p>
+        </div>
+    </aside>
+
+    <!-- ========================================== -->
+    <!-- MOBILE TOPBAR & DRAWER -->
+    <!-- ========================================== -->
+    <div class="md:hidden flex items-center justify-between p-4 bg-[#14141B] border-b border-[#262633] shrink-0">
+        <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-purple-700 to-indigo-600 p-[1.5px] shadow-md shadow-purple-900/40 flex items-center justify-center">
+                <div class="w-full h-full bg-[#12121A] rounded-[6px] flex items-center justify-center">
+                    <i class="fa-solid fa-bolt text-purple-400 text-xs"></i>
+                </div>
+            </div>
+            <div class="font-bold text-white text-base">Driven<span class="text-purple-400">Sync</span></div>
+        </div>
+        <button id="mobileMenuBtn" class="text-zinc-400 hover:text-white p-2 rounded-lg bg-[#1C1C24] border border-[#2B2B3D]">
+            <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+    </div>
+
+    <!-- Mobile Slide-out Menu -->
+    <div id="mobileDrawer" class="fixed inset-0 bg-black/70 z-50 hidden md:hidden flex flex-col justify-end">
+        <div class="bg-[#14141B] border-t border-[#2B2B3D] rounded-t-2xl p-5 space-y-2 max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-[#262633]">
+                <span class="font-bold text-white">Menu Navigation</span>
+                <button id="closeDrawerBtn" class="text-zinc-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <a href="/" class="block px-3 py-2 rounded-xl text-sm font-medium text-zinc-300 hover:bg-[#1C1C24]"><i class="fa-solid fa-gauge w-6"></i> Dashboard</a>
+            <a href="/members" class="block px-3 py-2 rounded-xl text-sm font-medium text-zinc-300 hover:bg-[#1C1C24]"><i class="fa-solid fa-users w-6"></i> Members Directory</a>
+            <a href="/import-members" class="block px-3 py-2 rounded-xl text-sm font-medium text-zinc-300 hover:bg-[#1C1C24]"><i class="fa-solid fa-file-import w-6"></i> Import Excel / CSV</a>
+            <a href="/activities" class="block px-3 py-2 rounded-xl text-sm font-medium text-zinc-300 hover:bg-[#1C1C24]"><i class="fa-solid fa-calendar-check w-6"></i> Activities & Scoring</a>
+            <a href="/ocr" class="block px-3 py-2 rounded-xl text-sm font-medium text-zinc-300 hover:bg-[#1C1C24]"><i class="fa-solid fa-camera w-6"></i> OCR Attendance</a>
+            <a href="/leaderboard" class="block px-3 py-2 rounded-xl text-sm font-medium text-amber-400 hover:bg-[#1C1C24]"><i class="fa-solid fa-trophy w-6"></i> Leaderboard</a>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MAIN CONTENT VIEWPORT -->
+    <!-- ========================================== -->
+    <main class="flex-1 flex flex-col h-full overflow-y-auto bg-[#0F0F13]">
+        <div class="p-4 md:p-8 max-w-7xl w-full mx-auto space-y-6">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Mobile Drawer Script -->
+    <script>
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileDrawer = document.getElementById('mobileDrawer');
+        const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+
+        if (mobileMenuBtn && mobileDrawer && closeDrawerBtn) {
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileDrawer.classList.remove('hidden');
+            });
+            closeDrawerBtn.addEventListener('click', () => {
+                mobileDrawer.classList.add('hidden');
+            });
+            mobileDrawer.addEventListener('click', (e) => {
+                if (e.target === mobileDrawer) {
+                    mobileDrawer.classList.add('hidden');
+                }
+            });
+        }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

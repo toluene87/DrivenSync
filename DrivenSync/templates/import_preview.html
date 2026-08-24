@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Import Preview — DrivenSync{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#1C1C24] border border-[#2B2B3D] p-6 rounded-2xl">
+    <div class="space-y-1">
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl font-bold text-white tracking-tight">Import Data Preview</h1>
+        <span class="px-2.5 py-0.5 text-xs font-semibold bg-purple-600/20 text-purple-300 border border-purple-500/30 rounded-full">
+          Pre-Commit Validation
+        </span>
+      </div>
+      <p class="text-zinc-400 text-sm">
+        Review validated rows below before committing changes to SQL Server database.
+      </p>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <a href="{{ url_for('import_members') }}" class="px-4 py-2.5 bg-[#262633] hover:bg-[#2F2F40] text-zinc-200 border border-[#3A3A4E] rounded-xl text-xs font-semibold transition-all">
+        Cancel &amp; Re-upload
+      </a>
+      {% if ready_count > 0 %}
+      <form action="{{ url_for('confirm_import') }}" method="POST">
+        <button type="submit" class="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-bold shadow-lg shadow-emerald-600/30 transition-all">
+          <i data-lucide="check-circle" class="w-4 h-4"></i>
+          <span>Confirm &amp; Import ({{ ready_count }} Ready)</span>
+        </button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Summary Metric Badges -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="bg-[#1C1C24] border border-[#2B2B3B] rounded-2xl p-4 text-center">
+      <div class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">Total Rows</div>
+      <div class="text-2xl font-extrabold text-white">{{ preview|length }}</div>
+    </div>
+    <div class="bg-[#1C1C24] border border-emerald-500/40 rounded-2xl p-4 text-center">
+      <div class="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-1">Ready for Import</div>
+      <div class="text-2xl font-extrabold text-emerald-400">{{ ready_count }}</div>
+    </div>
+    <div class="bg-[#1C1C24] border border-amber-500/40 rounded-2xl p-4 text-center">
+      <div class="text-xs font-semibold uppercase tracking-wider text-amber-400 mb-1">Duplicates Skipped</div>
+      <div class="text-2xl font-extrabold text-amber-400">{{ duplicate_count }}</div>
+    </div>
+    <div class="bg-[#1C1C24] border border-red-500/40 rounded-2xl p-4 text-center">
+      <div class="text-xs font-semibold uppercase tracking-wider text-red-400 mb-1">Invalid Rows</div>
+      <div class="text-2xl font-extrabold text-red-400">{{ invalid_count }}</div>
+    </div>
+  </div>
+
+  <!-- Preview Table -->
+  <div class="bg-[#1C1C24] border border-[#2B2B3B] rounded-2xl p-6 space-y-4">
+    <div class="border border-[#2B2B3B] rounded-xl overflow-hidden">
+      <table class="w-full text-left text-xs border-collapse">
+        <thead>
+          <tr class="bg-[#15151C] text-zinc-400 border-b border-[#2B2B3B]">
+            <th class="py-3 px-4 font-semibold">#</th>
+            <th class="py-3 px-4 font-semibold">Status</th>
+            <th class="py-3 px-4 font-semibold">Full Name</th>
+            <th class="py-3 px-4 font-semibold">Gender</th>
+            <th class="py-3 px-4 font-semibold">Date of Birth</th>
+            <th class="py-3 px-4 font-semibold">Email</th>
+            <th class="py-3 px-4 font-semibold">Phone Number</th>
+            <th class="py-3 px-4 font-semibold">House Address</th>
+            <th class="py-3 px-4 font-semibold">Validation Notes</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#262633]">
+          {% for row in preview %}
+          <tr class="{% if row.status == 'Ready' %}bg-emerald-950/10 hover:bg-emerald-950/20{% elif row.status == 'Duplicate' %}bg-amber-950/10 hover:bg-amber-950/20{% else %}bg-red-950/10 hover:bg-red-950/20{% endif %} transition-colors">
+            <td class="py-3 px-4 font-mono text-zinc-400">{{ row.row_number }}</td>
+            <td class="py-3 px-4">
+              {% if row.status == 'Ready' %}
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-950 text-emerald-400 border border-emerald-500/40">Ready</span>
+              {% elif row.status == 'Duplicate' %}
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-950 text-amber-400 border border-amber-500/40">Duplicate</span>
+              {% else %}
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-950 text-red-400 border border-red-500/40">Invalid</span>
+              {% endif %}
+            </td>
+            <td class="py-3 px-4 font-bold text-white text-sm">{{ row.fullname }}</td>
+            <td class="py-3 px-4 text-zinc-300">{{ row.gender }}</td>
+            <td class="py-3 px-4 font-mono text-zinc-300"><code>{{ row.dob }}</code></td>
+            <td class="py-3 px-4 text-zinc-400">{{ row.email }}</td>
+            <td class="py-3 px-4 font-mono text-purple-300 font-bold"><code>{{ row.phone }}</code></td>
+            <td class="py-3 px-4 text-zinc-400 max-w-xs truncate">{{ row.address }}</td>
+            <td class="py-3 px-4">
+              {% if row.errors %}
+                <div class="text-red-400 text-xs font-medium space-y-0.5">
+                  {% for err in row.errors %}<div>• {{ err }}</div>{% endfor %}
+                </div>
+              {% elif row.status == 'Duplicate' %}
+                <span class="text-amber-400 text-xs font-semibold">Already exists in database</span>
+              {% else %}
+                <span class="text-emerald-400 text-xs font-semibold">Verified &amp; Clean</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

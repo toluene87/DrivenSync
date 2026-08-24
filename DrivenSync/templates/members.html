@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% block title %}Members Directory — DrivenSync{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <!-- Top Header Banner -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#1C1C24] border border-[#2B2B3D] p-6 rounded-2xl">
+    <div class="space-y-1">
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl font-bold text-white tracking-tight">Members Directory</h1>
+        <span class="px-2.5 py-0.5 text-xs font-semibold bg-purple-600/20 text-purple-300 border border-purple-500/30 rounded-full">
+          {{ members|length }} Registered
+        </span>
+      </div>
+      <p class="text-zinc-400 text-sm">
+        Search, filter, and manage registered disciples and fellowship contacts in DrivenSync.
+      </p>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex items-center gap-3">
+      <a href="{{ url_for('import_members') }}" class="flex items-center gap-2 px-3.5 py-2.5 bg-[#262633] hover:bg-[#2F2F40] text-zinc-200 border border-[#3A3A4E] rounded-xl text-xs font-semibold transition-all">
+        <i data-lucide="upload" class="w-4 h-4 text-purple-400"></i>
+        <span>Import Excel / CSV</span>
+      </a>
+
+      <button onclick="document.getElementById('addMemberModal').classList.remove('hidden')" class="flex items-center gap-2 px-4 py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-bold transition-all shadow-lg shadow-purple-600/30 cursor-pointer">
+        <i data-lucide="user-plus" class="w-4 h-4"></i>
+        <span>Add Member</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Search & Filter Control Bar -->
+  <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#1C1C24] border border-[#2B2B3B] p-4 rounded-2xl">
+    <!-- Live Search Input -->
+    <div class="relative w-full sm:w-80">
+      <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500"></i>
+      <input
+        type="text"
+        id="memberSearchInput"
+        onkeyup="filterMembersTable()"
+        placeholder="Search member by name, email, phone..."
+        class="w-full bg-[#14141A] border border-[#2F2F40] focus:border-purple-500 rounded-xl pl-9 pr-3.5 py-2 text-xs text-white placeholder:text-zinc-500 focus:outline-none transition-colors"
+      />
+    </div>
+
+    <!-- Gender Filter Buttons -->
+    <div class="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto">
+      <button onclick="filterByGender('all')" id="filter-all" class="gender-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-600 text-white transition-all">
+        All ({{ members|length }})
+      </button>
+      <button onclick="filterByGender('Male')" id="filter-male" class="gender-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#15151C] text-zinc-400 hover:text-white border border-[#2B2B38] transition-all">
+        Male
+      </button>
+      <button onclick="filterByGender('Female')" id="filter-female" class="gender-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#15151C] text-zinc-400 hover:text-white border border-[#2B2B38] transition-all">
+        Female
+      </button>
+    </div>
+  </div>
+
+  <!-- Members Table Card -->
+  <div class="bg-[#1C1C24] border border-[#2B2B3B] rounded-2xl p-6 space-y-4">
+    <div class="border border-[#2B2B3B] rounded-xl overflow-hidden">
+      <table class="w-full text-left text-xs border-collapse" id="membersTable">
+        <thead>
+          <tr class="bg-[#15151C] text-zinc-400 border-b border-[#2B2B3B]">
+            <th class="py-3 px-4 font-semibold w-12">#</th>
+            <th class="py-3 px-4 font-semibold">Member</th>
+            <th class="py-3 px-4 font-semibold">Gender</th>
+            <th class="py-3 px-4 font-semibold">Date of Birth</th>
+            <th class="py-3 px-4 font-semibold">Email</th>
+            <th class="py-3 px-4 font-semibold">Phone Number</th>
+            <th class="py-3 px-4 font-semibold">House Address</th>
+            <th class="py-3 px-4 font-semibold text-right" style="min-width: 140px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#262633]" id="membersTableBody">
+          {% for m in members %}
+          <tr class="hover:bg-[#1E1E2A] transition-colors member-row" data-gender="{{ m.Gender }}">
+            <td class="py-3.5 px-4 font-mono text-zinc-500">{{ loop.index }}</td>
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-600/30 to-purple-950/80 border border-purple-500/30 flex items-center justify-center font-bold text-purple-300 text-xs shrink-0">
+                  {{ m.FullName[:2]|upper }}
+                </div>
+                <div>
+                  <div class="font-bold text-white text-sm member-name">{{ m.FullName }}</div>
+                  <div class="text-[11px] text-zinc-500">ID #{{ m.MemberID }}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border {% if m.Gender == 'Male' %}bg-blue-950/80 text-blue-300 border-blue-500/30{% else %}bg-purple-950/80 text-purple-300 border-purple-500/30{% endif %}">
+                {{ m.Gender }}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 font-mono text-zinc-300">
+              <div class="flex items-center gap-1.5">
+                <i data-lucide="calendar" class="w-3 h-3 text-purple-400"></i>
+                <span>{{ m.DateOfBirth if m.DateOfBirth else '—' }}</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 text-zinc-300 member-email font-mono text-[11px]">{{ m.Email if m.Email else '—' }}</td>
+            <td class="py-3.5 px-4 font-mono font-bold text-purple-300 member-phone text-xs">
+              <div class="flex items-center gap-1.5">
+                <i data-lucide="phone" class="w-3 h-3 text-purple-400"></i>
+                <span>{{ m.PhoneNumber if m.PhoneNumber else '—' }}</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 text-zinc-400 max-w-xs truncate" title="{{ m.HouseAddress }}">{{ m.HouseAddress if m.HouseAddress else '—' }}</td>
+            
+            <!-- ACTIONS COLUMN (EDIT & DELETE BUTTONS) -->
+            <td class="py-3.5 px-4 text-right">
+              <div class="flex items-center justify-end gap-2">
+                <a href="{{ url_for('edit_member', member_id=m.MemberID) }}" 
+                   class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#252533] hover:bg-purple-600/30 text-zinc-300 hover:text-purple-300 border border-[#3A3A4E] hover:border-purple-500/50 rounded-lg transition-all text-[11px] font-semibold" 
+                   title="Edit Profile">
+                  <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                  <span>Edit</span>
+                </a>
+                <a href="{{ url_for('delete', member_id=m.MemberID) }}" 
+                   onclick="return confirm('Are you sure you want to permanently delete {{ m.FullName }}?');" 
+                   class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-red-950/30 hover:bg-red-600 text-red-300 hover:text-white border border-red-500/30 rounded-lg transition-all text-[11px] font-semibold" 
+                   title="Delete Member">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span>Delete</span>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr id="noMembersRow">
+            <td colspan="8" class="text-center py-12 text-zinc-500">
+              <i data-lucide="users" class="w-8 h-8 mx-auto text-zinc-600 mb-2"></i>
+              <div>No members registered yet.</div>
+              <a href="{{ url_for('import_members') }}" class="text-xs text-purple-400 hover:underline mt-1 inline-block">Import from Excel/CSV</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Add Member Modal -->
+<div id="addMemberModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+  <div class="bg-[#1C1C24] border border-[#2B2B3D] rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
+    <div class="flex items-center justify-between border-b border-[#2B2B3B] pb-3">
+      <h3 class="text-base font-bold text-white flex items-center gap-2">
+        <i data-lucide="user-plus" class="w-4 h-4 text-purple-400"></i>
+        Add New Member
+      </h3>
+      <button onclick="document.getElementById('addMemberModal').classList.add('hidden')" class="text-zinc-400 hover:text-white p-1 text-lg font-bold">&times;</button>
+    </div>
+
+    <form action="{{ url_for('members') }}" method="POST" class="space-y-4 text-xs">
+      <div>
+        <label class="block text-zinc-300 font-semibold mb-1">Full Name <span class="text-purple-400">*</span></label>
+        <input type="text" name="fullname" required placeholder="e.g. Ezekiel Adebisi" class="w-full bg-[#14141A] border border-[#2F2F40] rounded-xl px-3.5 py-2.5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-purple-500">
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-zinc-300 font-semibold mb-1">Gender</label>
+          <select name="gender" class="w-full bg-[#14141A] border border-[#2F2F40] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-purple-500">
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-zinc-300 font-semibold mb-1">Date of Birth</label>
+          <input type="date" name="dob" class="w-full bg-[#14141A] border border-[#2F2F40] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-purple-500">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-zinc-300 font-semibold mb-1">Email Address</label>
+          <input type="email" name="email" placeholder="name@domain.com" class="w-full bg-[#14141A] border border-[#2F2F40] rounded-xl px-3.5 py-2.5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-purple-500">
+        </div>
+        <div>
+          <label class="block text-zinc-300 font-semibold mb-1">Phone Number</label>
+          <input type="text" name="phone" placeholder="08109876543" maxlength="15" class="w-full bg-[#14141A] border border-[#2F2F40] rounded-xl px-3.5 py-2.5 text-white placeholder:text-zinc-600 font-mono focus:outline-none focus:border-purple-500">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-zinc-300 font-semibold mb-1">House Address</label>
+        <textarea name="address" rows="2" placeholder="e.g. 14 Unity Crescent, Ikeja, Lagos" class="w-full bg-[#14141A] border border-[#2F2F40] rounded-xl px-3.5 py-2.5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-purple-500"></textarea>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-[#2B2B3B]">
+        <button type="button" onclick="document.getElementById('addMemberModal').classList.add('hidden')" class="px-4 py-2 bg-[#262633] text-zinc-300 rounded-xl font-semibold">
+          Cancel
+        </button>
+        <button type="submit" class="px-5 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl font-bold shadow-lg shadow-purple-600/30">
+          Save Member
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Lucide Icons Script & Live Filter Script -->
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+  // Initialize all Lucide SVG Icons
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+  });
+
+  let activeGenderFilter = 'all';
+
+  function filterMembersTable() {
+    const query = document.getElementById('memberSearchInput').value.toLowerCase().trim();
+    const rows = document.querySelectorAll('.member-row');
+
+    rows.forEach(row => {
+      const name = row.querySelector('.member-name')?.textContent.toLowerCase() || '';
+      const email = row.querySelector('.member-email')?.textContent.toLowerCase() || '';
+      const phone = row.querySelector('.member-phone')?.textContent.toLowerCase() || '';
+      const gender = row.getAttribute('data-gender');
+
+      const matchesSearch = name.includes(query) || email.includes(query) || phone.includes(query);
+      const matchesGender = (activeGenderFilter === 'all' || gender === activeGenderFilter);
+
+      if (matchesSearch && matchesGender) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  }
+
+  function filterByGender(gender) {
+    activeGenderFilter = gender;
+    
+    // Update button styles
+    document.querySelectorAll('.gender-filter-btn').forEach(btn => {
+      btn.className = 'gender-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#15151C] text-zinc-400 hover:text-white border border-[#2B2B38] transition-all';
+    });
+
+    if (gender === 'all') {
+      document.getElementById('filter-all').className = 'gender-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-600 text-white transition-all';
+    } else if (gender === 'Male') {
+      document.getElementById('filter-male').className = 'gender-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition-all';
+    } else if (gender === 'Female') {
+      document.getElementById('filter-female').className = 'gender-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-600 text-white transition-all';
+    }
+
+    filterMembersTable();
+  }
+</script>
+{% endblock %}
